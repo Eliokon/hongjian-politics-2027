@@ -176,16 +176,17 @@ button {
   height: 100%;
   margin: 0 auto;
   padding: 0 20px;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) auto minmax(150px, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
 }
 
 .brand-group {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-self: start;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -197,6 +198,7 @@ button {
   border: none;
   padding: 4px 2px;
   text-align: left;
+  white-space: nowrap;
 }
 
 .brand-mark {
@@ -235,16 +237,17 @@ button {
 }
 
 .goal-select {
-  background: var(--bg-subtle);
+  height: 36px;
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 999px;
-  padding: 6px 12px;
+  border-radius: 9px;
+  padding: 0 10px;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text-primary);
   cursor: pointer;
   white-space: nowrap;
-  max-width: 190px;
+  max-width: 146px;
   text-overflow: ellipsis;
   transition: border-color 0.15s, background-color 0.15s;
 }
@@ -257,7 +260,8 @@ button {
 .mode-tabs {
   display: flex;
   align-items: center;
-  gap: 4px;
+  justify-self: center;
+  gap: 3px;
   background: var(--bg-subtle);
   padding: 4px;
   border-radius: 12px;
@@ -270,7 +274,7 @@ button {
   gap: 6px;
   border: none;
   background: transparent;
-  padding: 6px 13px;
+  padding: 6px 14px;
   border-radius: 8px;
   font-size: 13.5px;
   font-weight: 600;
@@ -316,12 +320,15 @@ button {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-self: end;
+  gap: 7px;
+  flex-shrink: 0;
 }
 
 .icon-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   height: 36px;
   padding: 0 11px;
@@ -330,8 +337,14 @@ button {
   background: var(--bg-surface);
   color: var(--text-secondary);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
+  white-space: nowrap;
   transition: all 0.15s ease;
+}
+
+.icon-btn-sq {
+  width: 36px;
+  padding: 0;
 }
 
 .icon-btn:hover {
@@ -353,6 +366,7 @@ button {
   max-width: 1320px;
   margin: 0 auto;
   padding: 20px 20px 80px;
+  overflow-anchor: none;
 }
 
 .btn {
@@ -2031,6 +2045,29 @@ kbd {
 /* ==========================================================================
    Responsive Design (Tablet & Mobile)
    ========================================================================== */
+@media (max-width: 1140px) {
+  .header-inner {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 14px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .btn-text-desktop {
+    display: none;
+  }
+  .icon-btn-search {
+    width: 36px;
+    padding: 0;
+  }
+  .mode-tab {
+    padding: 6px 11px;
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 980px) {
   .stage-grid {
     grid-template-columns: 1fr;
@@ -2054,20 +2091,27 @@ kbd {
   .mode-tabs {
     display: none;
   }
-  .btn-text-desktop {
-    display: none;
-  }
-  .brand-sub {
-    display: none;
-  }
   .header-inner {
+    display: flex;
+    justify-content: space-between;
     padding: 0 12px;
     gap: 8px;
   }
+  .header-actions {
+    gap: 6px;
+  }
   .goal-select {
+    height: 34px;
     font-size: 12px;
-    padding: 5px 22px 5px 9px;
-    max-width: 148px;
+    padding: 0 8px;
+    max-width: 124px;
+  }
+  .icon-btn,
+  .icon-btn-sq,
+  .icon-btn-search {
+    height: 34px;
+    width: 34px;
+    padding: 0;
   }
   .app-main {
     padding: 14px 12px calc(var(--mnav-h) + 74px);
