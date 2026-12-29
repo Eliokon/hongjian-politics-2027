@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF8F4" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>红笺精背 · 2027 专升本政治【新思想+毛概】背诵刷题工作台</title>
+  <meta name="description" content="基于《2027高分背诵笔记-新思想和毛概》打造的交互式背诵与刷题App：支持艾宾浩斯闪卡、红字关键词挖空默写、多题型考点自测、大题踩点抽背、红膜精读、语音连播听背与三轮背诵进度追踪。" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <button type="button" id="brand-home-btn" class="brand-btn" title="回到今日背诵">
+          <span class="brand-mark" aria-hidden="true">笺</span>
+          <span class="brand-text">
+            <span class="brand-name">红笺精背</span>
+            <span class="brand-sub">2027 新思想 · 毛概</span>
+          </span>
+        </button>
+
+        <div class="goal-pill-wrap" title="按原书《复习重点指南》目标分数分层过滤考点">
+          <select id="goal-filter-select" class="goal-select" aria-label="目标分数分层">
+            <option value="90">🎯 冲90+ 全本背诵</option>
+            <option value="80">🎯 冲80+ 隐藏选背</option>
+            <option value="70">🎯 保70+ 核心重点</option>
+            <option value="sprint">🔥 冲刺 极/超重点</option>
+          </select>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" aria-label="学习模式">
+        <button type="button" class="mode-tab active" data-mode="flashcard">
+          <span class="tab-label">闪卡背诵</span>
+          <span id="due-tab-badge" class="tab-badge" hidden>0</span>
+        </button>
+        <button type="button" class="mode-tab" data-mode="cloze">
+          <span class="tab-label">挖空默写</span>
+        </button>
+        <button type="button" class="mode-tab" data-mode="quiz">
+          <span class="tab-label">考点刷题</span>
+        </button>
+        <button type="button" class="mode-tab" data-mode="reader">
+          <span class="tab-label">笔记精读</span>
+        </button>
+        <button type="button" class="mode-tab" data-mode="dashboard">
+          <span class="tab-label">学习看板</span>
+          <span id="weak-tab-badge" class="tab-badge tab-badge-danger" hidden>0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="open-search-btn" class="icon-btn" title="全文搜索考点 (Ctrl+K)" aria-label="全文搜索">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="btn-text-desktop">搜索</span>
+        </button>
+        <button type="button" id="open-audio-btn" class="icon-btn" title="语音听背播放器" aria-label="语音听背">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span class="btn-text-desktop">听背</span>
+        </button>
+        <button type="button" id="theme-toggle-btn" class="icon-btn" title="切换深浅外观" aria-label="切换深浅外观">
+          <span id="theme-icon">🌙</span>
+        </button>
+        <button type="button" id="open-settings-btn" class="icon-btn" title="备份与设置" aria-label="备份与设置">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Container -->
+  <main id="app-root" class="app-main" aria-live="polite"></main>
+
+  <!-- Floating Audio Study Bar -->
+  <div id="audio-bar" class="audio-bar" hidden>
+    <div class="audio-bar-inner">
+      <div class="audio-info">
+        <span class="audio-pulse" id="audio-pulse"></span>
+        <div class="audio-titles">
+          <div id="audio-now-title" class="audio-now-title">语音带背已就绪</div>
+          <div id="audio-now-sub" class="audio-now-sub">选择任意考点或章节开始连播听背</div>
+        </div>
+      </div>
+      <div class="audio-controls">
+        <button type="button" id="audio-prev-btn" class="audio-ctrl-btn" title="上一考点">⏮</button>
+        <button type="button" id="audio-play-btn" class="audio-ctrl-btn audio-play-btn" title="播放/暂停">▶</button>
+        <button type="button" id="audio-next-btn" class="audio-ctrl-btn" title="下一考点">⏭</button>
+        <button type="button" id="audio-rate-btn" class="audio-rate-btn" title="切换语速">1.0x</button>
+        <label class="audio-auto-wrap" title="读完本条自动连播下一条">
+          <input type="checkbox" id="audio-auto-next" checked />
+          <span>连播</span>
+        </label>
+        <button type="button" id="audio-close-btn" class="audio-ctrl-btn" title="关闭播放器">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="移动端主导航">
+    <button type="button" class="mnav-btn active" data-mode="flashcard">
+      <span class="mnav-icon">🎴</span>
+      <span class="mnav-text">闪卡</span>
+      <span id="mnav-due-dot" class="mnav-dot" hidden></span>
+    </button>
+    <button type="button" class="mnav-btn" data-mode="cloze">
+      <span class="mnav-icon">✍️</span>
+      <span class="mnav-text">挖空</span>
+    </button>
+    <button type="button" class="mnav-btn" data-mode="quiz">
+      <span class="mnav-icon">📝</span>
+      <span class="mnav-text">刷题</span>
+    </button>
+    <button type="button" class="mnav-btn" data-mode="reader">
+      <span class="mnav-icon">📖</span>
+      <span class="mnav-text">精读</span>
+    </button>
+    <button type="button" class="mnav-btn" data-mode="dashboard">
+      <span class="mnav-icon">📊</span>
+      <span class="mnav-text">看板</span>
+    </button>
+  </nav>
+
+  <!-- Global Search Modal -->
+  <div id="search-modal" class="modal-backdrop" hidden>
+    <div class="modal-card modal-search" role="dialog" aria-modal="true" aria-label="全局考点检索">
+      <div class="search-modal-head">
+        <span class="search-modal-icon">⌕</span>
+        <input id="global-search-input" type="search" class="search-modal-input" placeholder="搜考点、关键词、口诀、设问角度，或页码（如 P44）..." autocomplete="off" />
+        <button type="button" id="close-search-modal" class="btn btn-ghost btn-sm">ESC</button>
+      </div>
+      <div id="global-search-meta" class="search-modal-meta">输入关键词即时检索全书 100 页考点</div>
+      <div id="global-search-results" class="search-modal-results"></div>
+    </div>
+  </div>
+
+  <!-- Settings & Backup Modal -->
+  <div id="settings-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="学习设置与数据备份">
+      <div class="modal-header">
+        <h3>学习设置与数据备份</h3>
+        <button type="button" id="close-settings-modal" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">每日新学目标</div>
+            <div class="setting-desc">建议每天新背 10~20 个考点，配合艾宾浩斯复习完成三轮通关</div>
+          </div>
+          <select id="setting-daily-goal" class="select-sm">
+            <option value="10">10 个/天</option>
+            <option value="15">15 个/天</option>
+            <option value="20">20 个/天</option>
+            <option value="30">30 个/天</option>
+            <option value="50">50 个/天</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">闪卡正面默认展开口诀提示</div>
+            <div class="setting-desc">开启后正面直接展示背诵逻辑/口诀；关闭后需点击再看（更锻炼裸背）</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="setting-show-logic" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">快捷键提示</div>
+            <div class="setting-desc">闪卡模式：<kbd>Space</kbd> 翻面 · <kbd>1</kbd>~<kbd>4</kbd> 评分 · <kbd>←</kbd><kbd>→</kbd> 切换 · <kbd>Ctrl+K</kbd> 搜索</div>
+          </div>
+        </div>
+
+        <hr class="modal-divider" />
+
+        <div class="setting-section-title">学习数据备份与迁移（跨设备同步）</div>
+        <div class="backup-actions">
+          <button type="button" id="export-progress-btn" class="btn btn-primary">导出进度备份 (.json)</button>
+          <label class="btn btn-outline file-btn">
+            导入进度备份
+            <input type="file" id="import-progress-input" accept=".json" hidden />
+          </label>
+        </div>
+
+        <hr class="modal-divider" />
+
+        <div class="danger-zone">
+          <div>
+            <div class="setting-title" style="color:var(--crimson);">清空学习记录</div>
+            <div class="setting-desc">重置所有艾宾浩斯进度、三轮计数、收藏、刷题错题本与自测笔记</div>
+          </div>
+          <button type="button" id="reset-progress-btn" class="btn btn-danger-outline btn-sm">重置全部进度</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Data & App Scripts (works offline via file:// and on any static host) -->
+  <script src="./data-notes.js"></script>
+  <script src="./data-quiz.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
