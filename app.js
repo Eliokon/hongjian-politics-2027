@@ -160,18 +160,6 @@
       showLogic: true,
       highlightItemId: null,
     },
-    // Audio TTS state
-    audio: {
-      visible: false,
-      playing: false,
-      rate: 1.0,
-      autoNext: true,
-      playlist: [],
-      pos: 0,
-      chunkIdx: 0,
-      chunks: [],
-      speakingItemId: null,
-    },
   };
 
   // =========================================================================
@@ -258,6 +246,24 @@
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
     return copy;
+  }
+
+  function scrollToCardTop() {
+    if (document.activeElement && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
+    const doScroll = () => {
+      const target = document.querySelector(".flashcard-shell, .quiz-card");
+      if (target) {
+        const headerH = (document.querySelector(".app-header") && document.querySelector(".app-header").offsetHeight) || 60;
+        const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerH - 12);
+        window.scrollTo({ top, behavior: "instant" });
+      } else {
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+    };
+    doScroll();
+    requestAnimationFrame(doScroll);
   }
 
   function showToast(msg) {
@@ -620,7 +626,6 @@
               ${srs.lapses > 0 ? `<span class="badge badge-lapse">曾忘 ${srs.lapses} 次</span>` : ""}
             </div>
             <div class="fc-meta-right">
-              <button type="button" class="btn btn-ghost btn-sm" id="fc-speak-btn" title="朗读本考点">🔊 朗读</button>
               <button type="button" class="btn btn-ghost btn-sm" id="fc-to-cloze-btn" title="对该考点进行挖空默写">✍️ 去挖空</button>
               <button type="button" class="btn btn-ghost btn-sm" id="fc-fav-btn" title="收藏/取消收藏">${isFav ? "★ 已收藏" : "☆ 收藏"}</button>
             </div>
@@ -794,6 +799,7 @@
       hideAns.addEventListener("click", () => {
         ui.fc.flipped = false;
         render();
+        scrollToCardTop();
       });
     }
     const logicBtn = root.querySelector("#fc-toggle-logic-btn");
@@ -841,10 +847,6 @@
         render();
       });
     }
-    const speakBtn = root.querySelector("#fc-speak-btn");
-    if (speakBtn && curId) {
-      speakBtn.addEventListener("click", () => startAudioPlaylist(ui.fc.queue, ui.fc.index));
-    }
     const toClozeBtn = root.querySelector("#fc-to-cloze-btn");
     if (toClozeBtn && curId) {
       toClozeBtn.addEventListener("click", () => jumpToClozeItem(curId));
@@ -856,6 +858,7 @@
           ui.fc.index--;
           resetFlashcardTurn();
           render();
+          scrollToCardTop();
         }
       });
     }
@@ -866,6 +869,7 @@
           ui.fc.index++;
           resetFlashcardTurn();
           render();
+          scrollToCardTop();
         } else {
           showToast("已是本队列最后一个考点！");
         }
@@ -882,6 +886,7 @@
         ui.fc.index = Number(btn.dataset.fcJump);
         resetFlashcardTurn();
         render();
+        scrollToCardTop();
       })
     );
     bindPeekableKeywords(root);
@@ -910,6 +915,7 @@
       rebuildFlashcardQueue();
     }
     render();
+    scrollToCardTop();
   }
 
   function bindPeekableKeywords(root) {
@@ -1207,7 +1213,6 @@
               <span class="badge badge-imp-normal">共 ${totalBlanks} 处挖空</span>
             </div>
             <div class="fc-meta-right">
-              <button type="button" class="btn btn-ghost btn-sm" id="cl-speak-btn">🔊 朗读</button>
               <button type="button" class="btn btn-ghost btn-sm" id="cl-fav-btn">${store.favorites[item.id] ? "★ 已收藏" : "☆ 收藏"}</button>
             </div>
           </div>
@@ -1389,6 +1394,7 @@
         resetClozeCardState();
         showToast("✓ 挖空过关！");
         render();
+        scrollToCardTop();
       });
     }
     const favBtn = root.querySelector("#cl-fav-btn");
@@ -1400,10 +1406,6 @@
         render();
       });
     }
-    const speakBtn = root.querySelector("#cl-speak-btn");
-    if (speakBtn && curId) {
-      speakBtn.addEventListener("click", () => startAudioPlaylist(ui.cloze.queue, ui.cloze.index));
-    }
     const prevBtn = root.querySelector("#cl-prev-btn");
     if (prevBtn) {
       prevBtn.addEventListener("click", () => {
@@ -1411,6 +1413,7 @@
           ui.cloze.index--;
           resetClozeCardState();
           render();
+          scrollToCardTop();
         }
       });
     }
@@ -1421,6 +1424,7 @@
           ui.cloze.index++;
           resetClozeCardState();
           render();
+          scrollToCardTop();
         }
       });
     }
@@ -1429,6 +1433,7 @@
         ui.cloze.index = Number(btn.dataset.clJump);
         resetClozeCardState();
         render();
+        scrollToCardTop();
       })
     );
   }
@@ -1946,6 +1951,7 @@
             ui.quiz.index--;
             resetQuizTurn();
             render();
+            scrollToCardTop();
           }
         });
       }
@@ -1956,6 +1962,7 @@
             ui.quiz.index++;
             resetQuizTurn();
             render();
+            scrollToCardTop();
           } else {
             showToast("已经是最后一题了！");
           }
@@ -1966,6 +1973,7 @@
           ui.quiz.index = Number(btn.dataset.qzJump);
           resetQuizTurn();
           render();
+          scrollToCardTop();
         })
       );
     }
@@ -2025,6 +2033,7 @@
           ui.quiz.essayChecked = new Set();
         }
         render();
+        scrollToCardTop();
       });
     }
     root.querySelectorAll("[data-jump-reader]").forEach((btn) =>
@@ -2135,7 +2144,6 @@
               ${ui.reader.redMask ? "🔴 红膜已开启（点击红块偷看）" : "🔴 开启红膜遮挡"}
             </button>
             <button type="button" class="btn btn-outline btn-sm" id="rd-logic-btn">${ui.reader.showLogic ? "隐藏口诀" : "显示口诀"}</button>
-            <button type="button" class="btn btn-outline btn-sm" id="rd-play-chap-btn">🔊 整章连播听背</button>
             <button type="button" class="btn btn-outline btn-sm" id="rd-drill-chap-btn">🎴 本章闪卡</button>
           </div>
         </div>
@@ -2146,9 +2154,8 @@
       ? chapItems
           .map((item) => {
             const isFav = Boolean(store.favorites[item.id]);
-            const isSpeaking = ui.audio.speakingItemId === item.id;
             const isHl = ui.reader.highlightItemId === item.id;
-            return `<article id="reader-item-${item.id}" class="reader-card${isSpeaking ? " speaking" : ""}" style="${isHl ? "border-color:var(--crimson); box-shadow:0 0 0 3px var(--crimson-soft);" : ""}">
+            return `<article id="reader-item-${item.id}" class="reader-card" style="${isHl ? "border-color:var(--crimson); box-shadow:0 0 0 3px var(--crimson-soft);" : ""}">
               <div class="reader-card-head">
                 <div>
                   <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
@@ -2160,7 +2167,6 @@
                   <h3 class="reader-card-title">${escHtml(item.title)}</h3>
                 </div>
                 <div class="reader-card-actions">
-                  <button type="button" class="btn btn-ghost btn-sm" data-rd-speak="${item.id}" title="从本条开始朗读">🔊</button>
                   <button type="button" class="btn btn-ghost btn-sm" data-rd-cloze="${item.id}">挖空</button>
                   <button type="button" class="btn btn-ghost btn-sm" data-rd-fav="${item.id}">${isFav ? "★" : "☆"}</button>
                   <button type="button" class="btn btn-outline btn-sm" data-rd-master="${item.id}">✓ 记一轮</button>
@@ -2202,16 +2208,6 @@
         render();
       });
     }
-    const playChapBtn = root.querySelector("#rd-play-chap-btn");
-    if (playChapBtn) {
-      playChapBtn.addEventListener("click", () => {
-        if (!chapItems.length) return;
-        startAudioPlaylist(
-          chapItems.map((it) => it.id),
-          0
-        );
-      });
-    }
     const drillChapBtn = root.querySelector("#rd-drill-chap-btn");
     if (drillChapBtn) {
       drillChapBtn.addEventListener("click", () => {
@@ -2224,13 +2220,6 @@
         render();
       });
     }
-    root.querySelectorAll("[data-rd-speak]").forEach((b) =>
-      b.addEventListener("click", () => {
-        const ids = chapItems.map((it) => it.id);
-        const pos = Math.max(0, ids.indexOf(b.dataset.rdSpeak));
-        startAudioPlaylist(ids, pos);
-      })
-    );
     root.querySelectorAll("[data-rd-cloze]").forEach((b) =>
       b.addEventListener("click", () => jumpToClozeItem(b.dataset.rdCloze))
     );
@@ -2413,7 +2402,7 @@
           </div>
           <div style="padding:12px 14px; border-radius:10px; background:var(--bg-surface); border:1px solid var(--border-subtle);">
             <div style="font-weight:700; color:var(--maogai); margin-bottom:4px;">📘 毛概重点与三轮背诵法</div>
-            <div>毛概重点章：<strong>第1、2、3、4、6、7章</strong>。第一轮、第二轮记不住很正常，坚持用<strong>闪卡+挖空默写+语音连播</strong>完成三轮通关，考场才能条件反射般无盲点输出！</div>
+            <div>毛概重点章：<strong>第1、2、3、4、6、7章</strong>。第一轮、第二轮记不住很正常，坚持用<strong>闪卡+挖空默写+考点刷题</strong>完成三轮通关，考场才能条件反射般无盲点输出！</div>
           </div>
         </div>
       </section>
@@ -2455,113 +2444,6 @@
         render();
       })
     );
-  }
-
-  // =========================================================================
-  // Audio TTS Player (Web Speech API, chunked for Chrome stability)
-  // =========================================================================
-  function buildSpeechChunks(item) {
-    const chunks = [];
-    const chap = CHAPTER_MAP.get(item.chapterId);
-    chunks.push(`${chap ? chap.num + "，" : ""}${item.title}。`);
-    if (item.logic) chunks.push(`背诵逻辑：${item.logic}。`);
-    (item.points || []).forEach((pt, idx) => {
-      const head = pt.heading ? `${stripMarkers(pt.heading)}：` : "";
-      const body = stripMarkers(pt.text || "");
-      const line = `第${idx + 1}点，${head}${body}`;
-      if (line.length > 75) {
-        line.split(/[。；]/).forEach((seg) => {
-          if (seg.trim()) chunks.push(seg.trim() + "。");
-        });
-      } else {
-        chunks.push(line);
-      }
-      (pt.subpoints || []).forEach((sp) => {
-        chunks.push(stripMarkers(sp.text || ""));
-      });
-    });
-    return chunks.filter(Boolean);
-  }
-
-  function startAudioPlaylist(itemIds, startIdx) {
-    if (!("speechSynthesis" in window)) {
-      showToast("当前浏览器不支持语音朗读，建议使用 Chrome / Edge / Safari");
-      return;
-    }
-    ui.audio.playlist = itemIds.slice();
-    ui.audio.pos = Math.max(0, Math.min(startIdx, itemIds.length - 1));
-    ui.audio.visible = true;
-    document.getElementById("audio-bar").hidden = false;
-    playAudioAt(ui.audio.pos);
-  }
-
-  function playAudioAt(pos) {
-    if (!ui.audio.playlist.length) return;
-    window.speechSynthesis.cancel();
-    ui.audio.pos = Math.max(0, Math.min(pos, ui.audio.playlist.length - 1));
-    const item = ITEM_MAP.get(ui.audio.playlist[ui.audio.pos]);
-    if (!item) return;
-
-    ui.audio.speakingItemId = item.id;
-    ui.audio.chunks = buildSpeechChunks(item);
-    ui.audio.chunkIdx = 0;
-    ui.audio.playing = true;
-    updateAudioBarUi(item);
-    if (ui.mode === "reader") render();
-    speakNextChunk();
-  }
-
-  function speakNextChunk() {
-    if (!ui.audio.playing) return;
-    if (ui.audio.chunkIdx >= ui.audio.chunks.length) {
-      if (ui.audio.autoNext && ui.audio.pos < ui.audio.playlist.length - 1) {
-        playAudioAt(ui.audio.pos + 1);
-      } else {
-        ui.audio.playing = false;
-        ui.audio.speakingItemId = null;
-        updateAudioBarUi(ITEM_MAP.get(ui.audio.playlist[ui.audio.pos]));
-        if (ui.mode === "reader") render();
-      }
-      return;
-    }
-    const text = ui.audio.chunks[ui.audio.chunkIdx];
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "zh-CN";
-    u.rate = ui.audio.rate;
-    u.onend = () => {
-      if (!ui.audio.playing) return;
-      ui.audio.chunkIdx++;
-      speakNextChunk();
-    };
-    u.onerror = () => {
-      ui.audio.playing = false;
-      updateAudioBarUi(ITEM_MAP.get(ui.audio.playlist[ui.audio.pos]));
-    };
-    window.speechSynthesis.speak(u);
-  }
-
-  function stopAudio() {
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    ui.audio.playing = false;
-    ui.audio.speakingItemId = null;
-    updateAudioBarUi(ITEM_MAP.get(ui.audio.playlist[ui.audio.pos]));
-    if (ui.mode === "reader") render();
-  }
-
-  function updateAudioBarUi(item) {
-    const titleEl = document.getElementById("audio-now-title");
-    const subEl = document.getElementById("audio-now-sub");
-    const playBtn = document.getElementById("audio-play-btn");
-    const pulse = document.getElementById("audio-pulse");
-    const rateBtn = document.getElementById("audio-rate-btn");
-    if (item) {
-      const chap = CHAPTER_MAP.get(item.chapterId);
-      titleEl.textContent = item.title;
-      subEl.textContent = `${chap ? chap.num + " " + chap.title : ""} · 第 ${ui.audio.pos + 1}/${ui.audio.playlist.length} 条`;
-    }
-    playBtn.textContent = ui.audio.playing ? "⏸" : "▶";
-    pulse.classList.toggle("playing", ui.audio.playing);
-    rateBtn.textContent = `${ui.audio.rate.toFixed(1)}x`;
   }
 
   // =========================================================================
@@ -2720,38 +2602,6 @@
     });
     document.getElementById("global-search-input").addEventListener("input", (e) => renderSearchResults(e.target.value));
 
-    // Audio bar controls
-    document.getElementById("open-audio-btn").addEventListener("click", () => {
-      const bar = document.getElementById("audio-bar");
-      if (bar.hidden) {
-        const list = ui.mode === "reader" ? getFilteredItems({ chapterId: ui.reader.chapterId }).map((i) => i.id) : ui.fc.queue.length ? ui.fc.queue : getFilteredItems().map((i) => i.id);
-        startAudioPlaylist(list, ui.mode === "flashcard" ? ui.fc.index : 0);
-      } else {
-        stopAudio();
-        bar.hidden = true;
-      }
-    });
-    document.getElementById("audio-play-btn").addEventListener("click", () => {
-      if (ui.audio.playing) stopAudio();
-      else playAudioAt(ui.audio.pos);
-    });
-    document.getElementById("audio-prev-btn").addEventListener("click", () => playAudioAt(ui.audio.pos - 1));
-    document.getElementById("audio-next-btn").addEventListener("click", () => playAudioAt(ui.audio.pos + 1));
-    document.getElementById("audio-rate-btn").addEventListener("click", () => {
-      const rates = [0.8, 1.0, 1.2, 1.5];
-      const next = rates[(rates.indexOf(ui.audio.rate) + 1) % rates.length];
-      ui.audio.rate = next;
-      document.getElementById("audio-rate-btn").textContent = `${next.toFixed(1)}x`;
-      if (ui.audio.playing) playAudioAt(ui.audio.pos);
-    });
-    document.getElementById("audio-auto-next").addEventListener("change", (e) => {
-      ui.audio.autoNext = e.target.checked;
-    });
-    document.getElementById("audio-close-btn").addEventListener("click", () => {
-      stopAudio();
-      document.getElementById("audio-bar").hidden = true;
-    });
-
     // Settings & backup modal
     const settingsModal = document.getElementById("settings-modal");
     const dailySel = document.getElementById("setting-daily-goal");
@@ -2856,10 +2706,12 @@
           ui.fc.index--;
           resetFlashcardTurn();
           render();
+          scrollToCardTop();
         } else if (e.key === "ArrowRight" && ui.fc.index < ui.fc.queue.length - 1) {
           ui.fc.index++;
           resetFlashcardTurn();
           render();
+          scrollToCardTop();
         }
       } else if (ui.mode === "cloze" && ui.cloze.subMode !== "type") {
         if (e.code === "Space") {
